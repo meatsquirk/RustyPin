@@ -91,7 +91,7 @@ sha1 = { version = "0.10", optional = true }
 criterion = { version = "0.8", optional = true }
 
 # DNS resolution for bootstrap discovery (RFC Section 9.3)
-hickory-resolver = { version = "0.24", optional = true }
+hickory-resolver = { version = "0.25", optional = true }
 
 # HTTP client for IPNS gateway fallback
 reqwest = { version = "0.13.1", features = ["blocking"], optional = true }
