@@ -19,7 +19,7 @@ crc32c = "0.6"
 # Ed25519 signatures
 ed25519-dalek = { version = "2.1", features = ["rand_core"] }
 rand = "0.9"
-rand_core = "0.9.3"
+rand_core = "0.9.5"
 rand_core06 = { package = "rand_core", version = "0.6" }
 
 # SHA-256 hashing
@@ -91,7 +91,7 @@ sha1 = { version = "0.10", optional = true }
 criterion = { version = "0.8", optional = true }
 
 # DNS resolution for bootstrap discovery (RFC Section 9.3)
-hickory-resolver = { version = "0.24", optional = true }
+hickory-resolver = { version = "0.25.2", optional = true }
 
 # HTTP client for IPNS gateway fallback
 reqwest = { version = "0.13.1", features = ["blocking"], optional = true }

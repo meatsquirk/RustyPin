@@ -833,41 +833,57 @@ impl BootstrapConfig {
     #[cfg(feature = "bootstrap-discovery")]
     pub fn load_dns_peers(&self) -> Vec<String> {
         use hickory_resolver::config::{ResolverConfig, ResolverOpts};
-        use hickory_resolver::Resolver;
+        use hickory_resolver::name_server::TokioConnectionProvider;
+        use hickory_resolver::TokioResolver;
+        use tokio::runtime::{Handle, Runtime};
 
         let domain = self
             .dns_discovery_domain
             .as_deref()
-            .unwrap_or(DEFAULT_DNS_BOOTSTRAP_DOMAIN);
+            .unwrap_or(DEFAULT_DNS_BOOTSTRAP_DOMAIN)
+            .to_string();
 
-        let resolver = match Resolver::new(ResolverConfig::default(), ResolverOpts::default()) {
-            Ok(r) => r,
-            Err(e) => {
-                eprintln!("[BOOTSTRAP] Failed to create DNS resolver: {}", e);
-                return vec![];
-            }
-        };
+        let lookup = async {
+            let resolver = TokioResolver::builder_with_config(
+                ResolverConfig::default(),
+                TokioConnectionProvider::default(),
+            )
+            .with_options(ResolverOpts::default())
+            .build();
 
-        match resolver.txt_lookup(domain) {
-            Ok(response) => {
-                let mut peers = Vec::new();
-                for txt in response.iter() {
-                    for data in txt.txt_data() {
-                        if let Ok(s) = std::str::from_utf8(data) {
-                            if let Some(multiaddr) = parse_txt_multiaddr(s) {
-                                peers.push(multiaddr);
+            match resolver.txt_lookup(domain.clone()).await {
+                Ok(response) => {
+                    let mut peers = Vec::new();
+                    for txt in response.iter() {
+                        for data in txt.txt_data() {
+                            if let Ok(s) = std::str::from_utf8(data) {
+                                if let Some(multiaddr) = parse_txt_multiaddr(s) {
+                                    peers.push(multiaddr);
+                                }
                             }
                         }
                     }
+                    if !peers.is_empty() {
+                        eprintln!("[BOOTSTRAP] Found {} peer(s) via DNS TXT", peers.len());
+                    }
+                    peers
                 }
-                if !peers.is_empty() {
-                    eprintln!("[BOOTSTRAP] Found {} peer(s) via DNS TXT", peers.len());
+                Err(e) => {
+                    eprintln!("[BOOTSTRAP] DNS TXT lookup failed for {}: {}", domain, e);
+                    vec![]
                 }
-                peers
             }
-            Err(e) => {
-                eprintln!("[BOOTSTRAP] DNS TXT lookup failed for {}: {}", domain, e);
-                vec![]
+        };
+
+        if let Ok(handle) = Handle::try_current() {
+            tokio::task::block_in_place(|| handle.block_on(lookup))
+        } else {
+            match Runtime::new() {
+                Ok(runtime) => runtime.block_on(lookup),
+                Err(e) => {
+                    eprintln!("[BOOTSTRAP] Failed to create DNS runtime: {}", e);
+                    vec![]
+                }
             }
         }
     }
@@ -876,17 +892,20 @@ impl BootstrapConfig {
     #[cfg(feature = "bootstrap-discovery")]
     pub async fn load_dns_peers_async(&self) -> Vec<String> {
         use hickory_resolver::config::{ResolverConfig, ResolverOpts};
-        use hickory_resolver::TokioAsyncResolver;
+        use hickory_resolver::name_server::TokioConnectionProvider;
+        use hickory_resolver::TokioResolver;
 
         let domain = self
             .dns_discovery_domain
             .as_deref()
             .unwrap_or(DEFAULT_DNS_BOOTSTRAP_DOMAIN);
 
-        let resolver = TokioAsyncResolver::tokio(
+        let resolver = TokioResolver::builder_with_config(
             ResolverConfig::default(),
-            ResolverOpts::default(),
-        );
+            TokioConnectionProvider::default(),
+        )
+        .with_options(ResolverOpts::default())
+        .build();
 
         match resolver.txt_lookup(domain).await {
             Ok(response) => {
