@@ -37,7 +37,7 @@ pub struct KeyPair {
 impl KeyPair {
     /// Generate a new random key pair
     pub fn generate() -> Self {
-        let mut csprng = rand_core::OsRng;
+        let mut csprng = rand_core06::OsRng;
         let signing_key = SigningKey::generate(&mut csprng);
         Self { signing_key }
     }
