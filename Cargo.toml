@@ -57,7 +57,7 @@ tokio = { version = "1.0", features = ["full"], optional = true }
 futures = { version = "0.3", optional = true }
 
 # libp2p networking stack (optional feature)
-libp2p = { version = "0.54", features = [
+libp2p = { version = "0.56", features = [
     "tcp",
     "quic",
     "websocket",
