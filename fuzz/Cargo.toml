@@ -1,0 +1,72 @@
+[package]
+name = "dcpp-fuzz"
+version = "0.0.0"
+authors = ["Automatically generated"]
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+arbitrary = { version = "1", features = ["derive"] }
+
+[dependencies.dcpp_wire_protocol]
+path = ".."
+
+# Prevent this from interfering with workspaces
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "fuzz_profile1_decode"
+path = "fuzz_targets/fuzz_profile1_decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_cbor_message"
+path = "fuzz_targets/fuzz_cbor_message.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_manifest"
+path = "fuzz_targets/fuzz_manifest.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_signature"
+path = "fuzz_targets/fuzz_signature.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_path_sanitization"
+path = "fuzz_targets/fuzz_path_sanitization.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_frame_reader"
+path = "fuzz_targets/fuzz_frame_reader.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_cid_parsing"
+path = "fuzz_targets/fuzz_cid_parsing.rs"
+test = false
+doc = false
+bench = false
