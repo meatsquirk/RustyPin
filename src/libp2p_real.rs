@@ -951,7 +951,7 @@ pub mod real_host {
             event: request_response::Event<DCPPRequest, DCPPResponse>,
         ) -> Option<HostEvent> {
             match event {
-                request_response::Event::Message { peer, message } => match message {
+                request_response::Event::Message { peer, message, .. } => match message {
                     request_response::Message::Request {
                         request, channel, ..
                     } => Some(HostEvent::DCPPRequest {
@@ -976,6 +976,7 @@ pub mod real_host {
                     peer,
                     request_id,
                     error,
+                    ..
                 } => Some(HostEvent::DCPPRequestFailed {
                     peer,
                     request_id,
@@ -985,7 +986,7 @@ pub mod real_host {
                     log::warn!("DCPP inbound failure from {}: {}", peer, error);
                     None
                 }
-                request_response::Event::ResponseSent { peer, request_id } => {
+                request_response::Event::ResponseSent { peer, request_id, .. } => {
                     log::debug!("DCPP response sent to {} (req_id={:?})", peer, request_id);
                     None
                 }

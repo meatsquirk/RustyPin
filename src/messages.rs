@@ -429,7 +429,7 @@ impl HealthProbeMessage {
     pub fn new(collection_id: impl Into<String>, challenges: Vec<Challenge>) -> Self {
         use rand::Rng;
         let mut nonce = vec![0u8; 16];
-        rand::thread_rng().fill(&mut nonce[..]);
+        rand::rng().fill(&mut nonce[..]);
 
         Self {
             collection_id: collection_id.into(),
