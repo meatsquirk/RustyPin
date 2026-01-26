@@ -1,0 +1,92 @@
+# DCPP Rust Node Dockerfile
+#
+# Build a DCPP node with configurable features including:
+# - libp2p P2P networking
+# - BitTorrent data transfer
+# - Prometheus metrics
+# - Structured JSON logging
+# - HTTP ingest API
+#
+# Usage:
+#   docker build -f Dockerfile.rust -t dcpp-rust .
+#   docker build -f Dockerfile.rust --build-arg FEATURES="full" -t dcpp-rust .
+#   docker run -p 4001:4001 -p 6881:6881 -p 8080:8080 dcpp-rust --collection eth:0xBC4CA0
+
+FROM rust:bookworm AS builder
+
+# Build argument for feature selection (default: full features)
+ARG FEATURES=full
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y \
+    pkg-config \
+    libssl-dev \
+    protobuf-compiler \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy manifests first for dependency caching
+COPY Cargo.toml Cargo.lock* ./
+
+# Create dummy src to build dependencies
+RUN mkdir -p src/bin && \
+    echo "fn main() {}" > src/bin/dcpp_daemon.rs && \
+    echo "fn main() {}" > src/bin/dcpp_client.rs && \
+    echo "fn main() {}" > src/bin/generate_test_vectors.rs && \
+    echo "fn main() {}" > src/bin/integration_test.rs && \
+    echo "pub fn dummy() {}" > src/lib.rs
+
+# Build dependencies (cached layer)
+# Note: 'full' feature includes bootstrap-discovery which is required for dcpp_daemon
+RUN cargo build --release --features full 2>/dev/null || true
+
+# Copy actual source
+COPY src/ src/
+COPY benches/ benches/
+
+# Touch files to trigger rebuild
+RUN touch src/lib.rs src/bin/*.rs
+
+# Build the actual binaries with specified features
+RUN cargo build --release --features ${FEATURES}
+
+# Runtime image
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    libssl3 \
+    netcat-openbsd \
+    curl \
+    jq \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy binaries from builder
+COPY --from=builder /app/target/release/dcpp_daemon /usr/local/bin/
+COPY --from=builder /app/target/release/dcpp_client /usr/local/bin/
+COPY --from=builder /app/target/release/dcpp_cli /usr/local/bin/
+COPY --from=builder /app/target/release/generate_test_vectors /usr/local/bin/
+
+# Create data directory
+RUN mkdir -p /data/dcpp
+
+# Default ports: DCPP (4001), BitTorrent (6881), HTTP API (8080)
+EXPOSE 4001 6881 8080
+
+# Environment variables
+ENV DCPP_LISTEN_ADDR=0.0.0.0:4001
+ENV DCPP_DATA_DIR=/data/dcpp
+ENV DCPP_API_ADDR=0.0.0.0:8080
+ENV RUST_LOG=info
+
+# Health check - use HTTP health endpoint when ingest API is enabled
+# Falls back to port check if API not available
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -sf http://localhost:8080/health >/dev/null 2>&1 || nc -z localhost 4001
+
+# Default command - use libp2p transport with ingest API for production
+ENTRYPOINT ["dcpp_daemon"]
+CMD ["--transport", "libp2p", "--listen", "0.0.0.0:4001", "--ingest-api", "0.0.0.0:8080"]

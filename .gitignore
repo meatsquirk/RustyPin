@@ -1,0 +1,93 @@
+# Rust build artifacts
+/target/
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+
+# Cargo lock for libraries (optional - uncomment if desired)
+# Cargo.lock
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.*.sw?
+
+# AI assistant artifacts
+.claude/
+.cursor/
+.aider*
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+*.secret
+
+# Local configuration overrides
+*.local
+*.local.*
+config.local.*
+
+# Test artifacts
+*.log
+logs/
+/tmp/
+/test_data/
+test_output/
+
+# Python artifacts (if any Python scripts are added)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.python-version
+
+# Coverage reports
+/coverage/
+*.profraw
+*.profdata
+lcov.info
+htmlcov/
+.coverage
+.coverage.*
+
+# Documentation build
+/docs/_build/
+
+# Docs subdirectories (AI context, internal notes)
+docs/*/
+
+# Benchmark results
+/criterion/
+
+# Scripts (internal/interop testing)
+/scripts/
+
+# Docker (local config - see docker-compose.example.yml)
+docker-compose.yml
+docker-compose.override.yml
+
+# Generated files
+*.generated.*
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# Large binary test fixtures
+*.torrent
+*.bin
