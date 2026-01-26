@@ -26,7 +26,7 @@ Optional features add:
 - **Ingest API** - HTTP API for content ingestion
 - **Encryption** - AES-256-GCM collection encryption (at-rest/ingest/wire scopes)
 
-## Collection Encryption (Phase 4)
+## Collection Encryption 
 
 Collection encryption is opt-in and scoped. Default scope is **ingest** with
 AES-256-GCM. At-rest encryption is configurable. Key material defaults to
