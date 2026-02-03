@@ -19,7 +19,7 @@ crc32c = "0.6"
 # Ed25519 signatures
 ed25519-dalek = { version = "2.1", features = ["rand_core"] }
 rand = "0.9"
-rand_core = "0.9.5"
+rand_core = "0.10.0"
 rand_core06 = { package = "rand_core", version = "0.6" }
 
 # SHA-256 hashing
