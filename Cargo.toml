@@ -150,7 +150,7 @@ aws-kms = ["encryption", "dep:aws-config", "dep:aws-sdk-kms", "dep:aws-types"]
 # For test assertions
 pretty_assertions = "1.4"
 # For temporary directories in tests
-tempfile = "3.10"
+tempfile = "3.25"
 # Async testing
 tokio-test = "0.4"
 
